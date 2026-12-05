@@ -2,13 +2,14 @@ import re
 
 from classifier import QUEUES, classify, route
 from helpdesk import load_tickets
+from sanitize import sanitize
 
 FIRST_QUEUE = re.compile(r"\b(" + "|".join(QUEUES) + r")\b", re.IGNORECASE)
 
 tickets = load_tickets()
 named = routed = 0
 for ticket in tickets:
-    answer = classify(ticket)
+    answer = classify(sanitize(ticket))
     queue = route(answer)
     match = FIRST_QUEUE.search(answer)
     choice = match.group(1).lower() if match else None
