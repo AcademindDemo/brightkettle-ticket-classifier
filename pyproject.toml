@@ -1,0 +1,7 @@
+[project]
+name = "brightkettle-ticket-classifier"
+version = "0.1.0"
+description = "Brightkettle's support ticket classifier, a demo for Academind's Claude Certified Developer course"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["anthropic>=2.17"]
