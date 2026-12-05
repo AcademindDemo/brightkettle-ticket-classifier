@@ -1,20 +1,28 @@
 import anthropic
 
-from helpdesk import format_orders, orders_for
+from helpdesk import format_orders, recent_orders
 
 MODEL = "claude-opus-5-5"
 QUEUES = ["shipping", "refunds", "billing", "products", "account", "unsorted"]
+
+SYSTEM = """You sort support tickets for Brightkettle, an online tea shop, into exactly one queue.
+
+shipping: where an order is, or a late or lost parcel
+refunds: the customer wants money back for a charge or order
+billing: payment details, invoices or plan prices, and no return is requested
+products: a question about a tea, brewing or stock
+account: signing in, a password or the account's email
+
+If no queue fits, answer unsorted. A person reviews every unsorted ticket; a ticket in the wrong queue goes to the wrong team."""
 
 client = anthropic.Anthropic()
 
 
 def build_prompt(ticket):
     return (
-        "Route the ticket to one queue: shipping, refunds, billing, products or account. "
-        "If none fits, answer unsorted. Use refunds for clear refund requests "
-        "and billing for anything payment-related.\n\n"
-        f"Ticket: {ticket['text']}\n\n"
-        f"Order history:\n{format_orders(orders_for(ticket['customer']))}"
+        f"Recent orders:\n{format_orders(recent_orders(ticket['customer']))}\n\n"
+        f"Ticket:\n{ticket['text']}\n\n"
+        "Which queue does this ticket belong to?"
     )
 
 
@@ -23,6 +31,7 @@ def classify(ticket):
         model=MODEL,
         max_tokens=2000,
         output_config={"effort": "low"},
+        system=SYSTEM,
         messages=[{"role": "user", "content": build_prompt(ticket)}],
     )
     return next(block.text for block in message.content if block.type == "text")

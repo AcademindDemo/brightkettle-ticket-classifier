@@ -14,3 +14,7 @@ def orders_for(customer):
 
 def format_orders(orders):
     return "\n".join(f"{o['date']}  {o['order']}  {o['item']}  {o['amount']}" for o in orders)
+
+
+def recent_orders(customer, count=5):
+    return orders_for(customer)[-count:]
