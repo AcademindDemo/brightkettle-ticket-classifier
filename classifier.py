@@ -1,8 +1,11 @@
+import re
+
 import anthropic
 
 from helpdesk import format_orders, recent_orders
 
 MODEL = "claude-opus-5-5"
+CATEGORY = re.compile(r"<category>(.*?)</category>")
 QUEUES = ["shipping", "refunds", "billing", "products", "account", "unsorted"]
 
 SYSTEM = """<instructions>
@@ -15,28 +18,30 @@ products: a question about a tea, brewing or stock
 account: signing in, a password or the account's email
 
 If no queue fits, answer unsorted. A person reviews every unsorted ticket; a ticket in the wrong queue goes to the wrong team.
+
+Answer with only the queue name: shipping, refunds, billing, products, account or unsorted. Write it inside <category> tags.
 </instructions>
 
 <examples>
 <example>
 <ticket>I was charged twice for my Earl Grey subscription.</ticket>
 <reason>The customer is owed a refund for the second charge.</reason>
-<queue>refunds</queue>
+<category>refunds</category>
 </example>
 <example>
 <ticket>Why was my card charged on the 3rd, not the 1st?</ticket>
 <reason>Both mention a card charge, but only one is about getting money back.</reason>
-<queue>billing</queue>
+<category>billing</category>
 </example>
 <example>
 <ticket>The tin arrived crushed. Can I get my money back?</ticket>
 <reason>This is a refund request without mentioning a charge.</reason>
-<queue>refunds</queue>
+<category>refunds</category>
 </example>
 <example>
 <ticket>Can I get an invoice with our company name?</ticket>
 <reason>This is a billing document request with no return involved.</reason>
-<queue>billing</queue>
+<category>billing</category>
 </example>
 </examples>"""
 
@@ -63,5 +68,6 @@ def classify(ticket):
 
 
 def route(answer):
-    queue = answer.strip()
+    match = CATEGORY.search(answer)
+    queue = match.group(1).strip() if match else None
     return queue if queue in QUEUES else None
