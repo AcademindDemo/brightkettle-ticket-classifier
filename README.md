@@ -34,3 +34,4 @@ Each commit is one step, tagged so you can check it out and run it:
 5. `step-5-output`: the answer in `<category>` tags the code reads
 6. `step-6-chain`: classify, draft and check as three requests
 7. `step-7-data`: the ticket sanitized and passed as data in a tool result (also tagged `build-ticket-classifier`)
+8. `claude-5-6`: the same classifier on Claude Opus 5.6

@@ -5,7 +5,7 @@ import anthropic
 
 from helpdesk import format_orders, recent_orders
 
-MODEL = "claude-opus-5-5"
+MODEL = "claude-opus-5-6"
 CATEGORY = re.compile(r"<category>(.*?)</category>")
 QUEUES = ["shipping", "refunds", "billing", "products", "account", "unsorted"]
 
